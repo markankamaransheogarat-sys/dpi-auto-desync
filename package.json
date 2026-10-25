@@ -1,0 +1,26 @@
+{
+  "name": "dpi-auto-desync",
+  "version": "1.0.0",
+  "description": "Zero-config automated DPI / TSPU bypass engine for Mobile (Android) & Desktop (Windows/Linux)",
+  "main": "engine/index.js",
+  "bin": {
+    "dpi-desync": "bin/cli.js"
+  },
+  "scripts": {
+    "start": "node engine/index.js",
+    "probe": "node engine/probe.js",
+    "test": "node tests/engine.test.js"
+  },
+  "keywords": [
+    "dpi",
+    "tspu",
+    "goodbyedpi",
+    "byedpi",
+    "desync",
+    "sni-fragmentation",
+    "censorship-bypass",
+    "socks5"
+  ],
+  "author": "markankamaransheogarat-sys",
+  "license": "MIT"
+}
