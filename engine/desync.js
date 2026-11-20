@@ -72,21 +72,27 @@ class DesyncEngine {
    * Returns an array of Buffers to send sequentially or out-of-order.
    */
   transformPayload(buffer) {
-    if (!buffer || buffer.length === 0) return [buffer];
+    if (!buffer || buffer.length === 0) return [];
+    if (buffer.length < 2) return [{ data: buffer, isFake: false }];
 
     const isTls = buffer[0] === 0x16; // TLS Handshake record
-    const isHttp = buffer.slice(0, 4).toString().match(/GET |POST|HEAD/i);
+    const isHttp = /^(GET |POST|HEAD|PUT |DELETE |OPTIONS )/i.test(buffer.subarray(0, 8).toString('ascii'));
 
     // If payload is neither TLS handshake nor HTTP, pass through unmodified
     if (!isTls && !isHttp) {
-      return [buffer];
+      return [{ data: buffer, isFake: false }];
+    }
+
+    let payload = buffer;
+    if (isHttp && this.activeStrategy.id === 'case-reverse-http') {
+      payload = Buffer.from(payload.toString('latin1').replace(/\r\nHost:/i, '\r\nhOsT:'), 'latin1');
     }
 
     const { splitOffset, fakePacket, disorder } = this.activeStrategy;
-    const splitIndex = Math.min(Math.max(1, splitOffset), buffer.length - 1);
+    const splitIndex = Math.min(Math.max(1, splitOffset), payload.length - 1);
 
-    const part1 = buffer.subarray(0, splitIndex);
-    const part2 = buffer.subarray(splitIndex);
+    const part1 = payload.subarray(0, splitIndex);
+    const part2 = payload.subarray(splitIndex);
 
     const chunks = [];
 
